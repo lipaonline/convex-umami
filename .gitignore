@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env*
+example/node_modules/
+example/convex/_generated/
+example/dist/
+.DS_Store

@@ -1,0 +1,47 @@
+{
+  "name": "convex-umami",
+  "version": "0.1.0",
+  "description": "Convex component for privacy-first Umami analytics with server-side tracking and reactive cached dashboards",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./convex.config.js": "./src/component/convex.config.ts",
+    "./_generated/component": "./src/component/_generated/component.ts",
+    "./_generated/component.js": "./src/component/_generated/component.ts"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "convex": "^1.17.0"
+  },
+  "devDependencies": {
+    "convex": "^1.17.0",
+    "typescript": "^5.5.0"
+  },
+  "keywords": [
+    "convex",
+    "component",
+    "umami",
+    "analytics",
+    "privacy",
+    "tracking",
+    "dashboard"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lipaonline/convex-umami"
+  }
+}
