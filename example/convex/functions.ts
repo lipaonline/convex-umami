@@ -2,9 +2,25 @@ import { action, query } from "./_generated/server";
 import { v } from "convex/values";
 import { umami } from "./umami";
 
-/**
- * Track a custom event server-side (bypasses ad-blockers).
- */
+// ---------------------------------------------------------------------------
+// Tracking
+// ---------------------------------------------------------------------------
+
+export const trackPageview = action({
+  args: {
+    url: v.string(),
+    title: v.optional(v.string()),
+    referrer: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    return await umami.track(ctx, {
+      url: args.url,
+      title: args.title,
+      referrer: args.referrer,
+    });
+  },
+});
+
 export const trackEvent = action({
   args: {
     eventName: v.string(),
@@ -20,9 +36,10 @@ export const trackEvent = action({
   },
 });
 
-/**
- * Pull the latest stats from Umami into the Convex cache. Call from a cron.
- */
+// ---------------------------------------------------------------------------
+// Sync & cached reactive queries
+// ---------------------------------------------------------------------------
+
 export const syncStats = action({
   args: {
     period: v.union(
@@ -38,10 +55,6 @@ export const syncStats = action({
   },
 });
 
-/**
- * Reactive dashboard query — reads from the local cache, so the UI
- * updates live whenever syncStats runs.
- */
 export const dashboard = query({
   args: {
     period: v.union(
@@ -62,5 +75,109 @@ export const dashboard = query({
         umami.getTopEvents(ctx, { period, limit: 10 }),
       ]);
     return { pageviews, visitors, topPages, topReferrers, topEvents };
+  },
+});
+
+// ---------------------------------------------------------------------------
+// Reports (pass-through actions)
+// ---------------------------------------------------------------------------
+
+export const getActiveVisitors = action({
+  args: {},
+  handler: async (ctx) => {
+    return await umami.getActiveVisitors(ctx);
+  },
+});
+
+export const getFunnel = action({
+  args: {
+    startDate: v.string(),
+    endDate: v.string(),
+    urls: v.array(v.string()),
+    window: v.number(),
+  },
+  handler: async (ctx, args) => {
+    return await umami.runFunnel(ctx, {
+      dateRange: { startDate: args.startDate, endDate: args.endDate },
+      urls: args.urls,
+      window: args.window,
+    });
+  },
+});
+
+export const getGoals = action({
+  args: {
+    startDate: v.string(),
+    endDate: v.string(),
+    goals: v.array(
+      v.object({ type: v.string(), value: v.string(), goal: v.number() })
+    ),
+  },
+  handler: async (ctx, args) => {
+    const results = await umami.runGoals(ctx, {
+      dateRange: { startDate: args.startDate, endDate: args.endDate },
+      goals: args.goals,
+    }) as any[];
+    // Flatten result objects for the frontend
+    return results.map((g: any) => {
+      const r = g.result;
+      console.log("goal result raw:", JSON.stringify(r));
+      const current = typeof r === "number" ? r : (r?.num ?? r?.total ?? 0);
+      return { type: g.type, value: g.value, goal: g.goal, current };
+    });
+  },
+});
+
+export const getRevenue = action({
+  args: {
+    startDate: v.string(),
+    endDate: v.string(),
+    currency: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    return await umami.runRevenue(ctx, {
+      dateRange: { startDate: args.startDate, endDate: args.endDate },
+      currency: args.currency ?? "USD",
+    });
+  },
+});
+
+export const getJourney = action({
+  args: {
+    startDate: v.string(),
+    endDate: v.string(),
+    steps: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    return await umami.runJourney(ctx, {
+      dateRange: { startDate: args.startDate, endDate: args.endDate },
+      steps: args.steps ?? 5,
+    });
+  },
+});
+
+export const getUTM = action({
+  args: {
+    startDate: v.string(),
+    endDate: v.string(),
+  },
+  handler: async (ctx, args) => {
+    return await umami.runUTM(ctx, {
+      dateRange: { startDate: args.startDate, endDate: args.endDate },
+    });
+  },
+});
+
+export const getRecentSessions = action({
+  args: {
+    startAt: v.number(),
+    endAt: v.number(),
+  },
+  handler: async (ctx, args) => {
+    return await umami.getSessions(ctx, {
+      startAt: args.startAt,
+      endAt: args.endAt,
+      pageSize: 10,
+    });
   },
 });

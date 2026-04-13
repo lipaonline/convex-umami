@@ -1,6 +1,7 @@
 import { action, query, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
+import { umamiFetch } from "./helpers";
 
 // ----- Helpers ---------------------------------------------------------------
 
@@ -27,25 +28,6 @@ function periodToRange(period: string): { startAt: number; endAt: number } {
       startAt = endAt - 24 * 60 * 60 * 1000;
   }
   return { startAt, endAt };
-}
-
-async function umamiFetch(
-  apiUrl: string,
-  apiKey: string,
-  path: string
-): Promise<unknown> {
-  const url = `${apiUrl.replace(/\/$/, "")}${path}`;
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      Accept: "application/json",
-    },
-  });
-  if (!response.ok) {
-    const errorBody = await response.text();
-    throw new Error(`Umami API ${path} failed (${response.status}): ${errorBody}`);
-  }
-  return await response.json();
 }
 
 // ----- Sync action -----------------------------------------------------------
@@ -75,22 +57,29 @@ export const sync = action({
     const qs = `startAt=${startAt}&endAt=${endAt}`;
 
     // 1. Aggregate stats (pageviews, visitors, visits, bounces, totaltime)
-    const stats = (await umamiFetch(
+    const statsRaw = (await umamiFetch(
       args.apiUrl,
       args.apiKey,
       `/api/websites/${args.websiteId}/stats?${qs}`
-    )) as Record<string, { value: number; prev?: number }>;
+    )) as Record<string, unknown>;
 
+    // Umami v2 returns { pageviews: 47, comparison: { pageviews: 0, ... } }
+    // Older versions return { pageviews: { value: 47, prev: 0 } }
+    const comparison = (statsRaw.comparison ?? {}) as Record<string, number>;
     const metricsUpserted = await ctx.runMutation(
       internal.stats.upsertMetrics,
       {
         websiteId: args.websiteId,
         period: args.period,
-        stats: Object.entries(stats).map(([metric, v]) => ({
-          metric,
-          value: v?.value ?? 0,
-          previousValue: v?.prev,
-        })),
+        stats: Object.entries(statsRaw)
+          .filter(([key]) => key !== "comparison")
+          .map(([metric, v]) => ({
+            metric,
+            value: typeof v === "number" ? v : (v as any)?.value ?? 0,
+            previousValue:
+              comparison[metric] ??
+              (typeof v === "object" && v !== null ? (v as any).prev : undefined),
+          })),
       }
     );
 
@@ -98,7 +87,7 @@ export const sync = action({
     const pages = (await umamiFetch(
       args.apiUrl,
       args.apiKey,
-      `/api/websites/${args.websiteId}/metrics?type=url&${qs}&limit=${limit}`
+      `/api/websites/${args.websiteId}/metrics?type=path&${qs}&limit=${limit}`
     )) as Array<{ x: string; y: number }>;
 
     const pagesUpserted = await ctx.runMutation(internal.stats.upsertPages, {

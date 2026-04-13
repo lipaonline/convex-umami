@@ -8,4 +8,30 @@ export type {
   PageRecord,
   ReferrerRecord,
   EventRecord,
+  // Sessions
+  DateRangeOptions,
+  GetSessionsOptions,
+  GetSessionActivityOptions,
+  SessionIdOptions,
+  // Event Data
+  GetEventDataEventsOptions,
+  GetEventDataValuesOptions,
+  // Time Series
+  PageviewSeriesOptions,
+  EventSeriesOptions,
+  // Realtime
+  RealtimeOptions,
+  // Reports
+  ReportDateRange,
+  FunnelOptions,
+  RetentionOptions,
+  GoalDefinition,
+  GoalsOptions,
+  GoalOptions,
+  UTMOptions,
+  JourneyOptions,
+  RevenueOptions,
+  AttributionOptions,
+  InsightField,
+  InsightsOptions,
 } from "./client.js";

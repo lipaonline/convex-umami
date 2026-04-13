@@ -12,8 +12,10 @@
   "dependencies": {
     "convex": "^1.17.0",
     "convex-umami": "file:..",
+    "convex-zernio": "file:../../convex-zernio",
     "react": "^18.3.0",
-    "react-dom": "^18.3.0"
+    "react-dom": "^18.3.0",
+    "react-router-dom": "^7.14.0"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",

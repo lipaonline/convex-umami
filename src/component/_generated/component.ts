@@ -23,6 +23,285 @@ import type { FunctionReference } from "convex/server";
  */
 export type ComponentApi<Name extends string | undefined = string | undefined> =
   {
+    reports: {
+      runAttribution: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          dateRange: { endDate: string; startDate: string };
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      runFunnel: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          dateRange: { endDate: string; startDate: string };
+          urls: Array<string>;
+          websiteId: string;
+          window: number;
+        },
+        any,
+        Name
+      >;
+      runGoal: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          dateRange: { endDate: string; startDate: string };
+          type: string;
+          value: string;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      runInsights: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          dateRange: { endDate: string; startDate: string };
+          fields: Array<{ name: string; type: string; value?: string }>;
+          filters: Array<{ name: string; type: string; value?: string }>;
+          groups?: Array<{ name: string; type: string }>;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      runJourney: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          dateRange: { endDate: string; startDate: string };
+          steps?: number;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      runRetention: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          dateRange: { endDate: string; startDate: string; timezone?: string };
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      runRevenue: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          currency?: string;
+          dateRange: { endDate: string; startDate: string };
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      runUTM: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          dateRange: { endDate: string; startDate: string };
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+    };
+    sessions: {
+      getActiveVisitors: FunctionReference<
+        "action",
+        "internal",
+        { apiKey: string; apiUrl: string; websiteId: string },
+        any,
+        Name
+      >;
+      getEventDataEvents: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          endAt: number;
+          event?: string;
+          startAt: number;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getEventDataFields: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          endAt: number;
+          startAt: number;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getEventDataStats: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          endAt: number;
+          startAt: number;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getEventDataValues: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          endAt: number;
+          eventName: string;
+          propertyName: string;
+          startAt: number;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getEventSeries: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          endAt: number;
+          event?: string;
+          startAt: number;
+          timezone?: string;
+          unit: string;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getPageviewSeries: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          endAt: number;
+          referrer?: string;
+          startAt: number;
+          timezone?: string;
+          unit: string;
+          url?: string;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getRealtime: FunctionReference<
+        "action",
+        "internal",
+        { apiKey: string; apiUrl: string; startAt: number; websiteId: string },
+        any,
+        Name
+      >;
+      getSession: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          sessionId: string;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getSessionActivity: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          endAt: number;
+          sessionId: string;
+          startAt: number;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getSessionProperties: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          sessionId: string;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getSessions: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          endAt: number;
+          orderBy?: string;
+          page?: number;
+          pageSize?: number;
+          query?: string;
+          startAt: number;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+      getSessionStats: FunctionReference<
+        "action",
+        "internal",
+        {
+          apiKey: string;
+          apiUrl: string;
+          endAt: number;
+          startAt: number;
+          websiteId: string;
+        },
+        any,
+        Name
+      >;
+    };
     stats: {
       getStat: FunctionReference<
         "query",

@@ -8,6 +8,9 @@
  * @module
  */
 
+import type * as helpers from "../helpers.js";
+import type * as reports from "../reports.js";
+import type * as sessions from "../sessions.js";
 import type * as stats from "../stats.js";
 import type * as tracking from "../tracking.js";
 
@@ -19,6 +22,9 @@ import type {
 import { anyApi, componentsGeneric } from "convex/server";
 
 const fullApi: ApiFromModules<{
+  helpers: typeof helpers;
+  reports: typeof reports;
+  sessions: typeof sessions;
   stats: typeof stats;
   tracking: typeof tracking;
 }> = anyApi as any;
